@@ -1,0 +1,6 @@
+*.dll
+*.pdb
+__pycache__/
+src/Playknight/Playknight.exe
+src/Playknight/applogo.ico
+src/Playknight/icon.png
