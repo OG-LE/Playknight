@@ -13,10 +13,11 @@ All your PC games in one place: Steam, Epic, Xbox, Amazon and more. Playknight i
 
 ## Install (Windows 10 or 11)
 
-1. Install [Playnite](https://playnite.link), open it once and connect your game stores. Then exit it: right-click its icon by the clock and choose Exit.
-2. [Download Playknight.zip](../../raw/main/download/Playknight.zip), right-click it and choose **Extract All**.
-3. Double-click **Install Playknight** in the extracted folder.
-4. Open Playknight from your desktop.
+1. [Download Playknight.zip](../../raw/main/download/Playknight.zip), right-click it and choose **Extract All**.
+2. Double-click **Install Playknight** in the extracted folder. If you don't have Playnite yet, it gets that for you too (about 160 MB, from Playnite's own release page).
+3. Open Playknight from your desktop. The first time, a short welcome lets you pick your game stores and sign in to them.
+
+Already use Playnite? Exit it first: right-click its icon by the clock and choose Exit. Your library and settings stay, and a backup is made.
 
 Windows may warn you because this is a homemade app without a paid signature. If you trust whoever sent it to you, choose **More info**, then **Run anyway**. All the code is here to read.
 
@@ -25,7 +26,7 @@ Windows may warn you because this is a homemade app without a paid signature. If
 - You sign in to each store yourself. Playknight never asks for or sees your passwords.
 - On its first start it hides repeats and add-ons in your library. The Aura Tidy menu brings them back.
 - Auto-claim is on. Turn it off under Playknight > Free games. Stores may restrict automated claiming, so use it at your own choice.
-- **To remove it:** exit Playknight, open `%LOCALAPPDATA%\Playknight` and run **Undo Playknight**. Playnite goes back to how it was.
+- **To remove it:** exit Playknight, open `%LOCALAPPDATA%\Playknight` and run **Undo Playknight**. Plain Playnite stays, the way it was. You can remove that too in Windows Settings > Apps.
 
 ## Build it yourself
 
