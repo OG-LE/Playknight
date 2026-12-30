@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Threading;
 using System.Windows;
 using System.Windows.Media;
@@ -24,7 +23,6 @@ namespace Playknight
             for (int i = 0; i < Count; i++) { size[i] = BitConverter.ToInt32(data, p); at[i] = p + 4; p += 4 + size[i]; }
             for (int i = 0; i < threads; i++) new Thread(Work) { IsBackground = true, Priority = ThreadPriority.AboveNormal }.Start();
         }
-        public static Film Open(int threads) { return new Film(Assembly.GetExecutingAssembly().GetManifestResourceStream("film.bin"), threads); }
         public BitmapSource Decode(int i) { var b = new BitmapImage(); b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.CreateOptions = BitmapCreateOptions.IgnoreColorProfile; b.StreamSource = new MemoryStream(data, at[i], size[i]); b.EndInit(); b.Freeze(); return b; }
         void Work()
         {

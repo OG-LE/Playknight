@@ -7,7 +7,20 @@ $ErrorActionPreference = 'Stop'; $here = $PSScriptRoot; $parts = 'AuraHome','Aur
 $ext = "$Data\Extensions"; $theme = "$Data\Themes\Desktop\AuraGlass"; $back = "$Place\before Playknight"; $cfg = "$Data\config.json"
 function Stop-With($text) { Write-Host "`n$text`n" -ForegroundColor Yellow; exit 2 }
 function Remove-Folder($p) { if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force } }
-function Set-Shortcuts($how) { $a = @('--shortcuts', $how); if ($Practice) { $a += "`"$Practice`"" }; $p = Start-Process "$Place\Playknight.exe" -ArgumentList $a -Wait -PassThru; if ($p.ExitCode) { throw 'The shortcuts could not be changed.' } }
+# Playnite's own shortcuts are moved aside, not deleted, and come back with "off". Ours open Playnite itself, with Playknight's name and icon.
+function Set-Shortcuts($how) {
+  $desk = [Environment]::GetFolderPath('DesktopDirectory'); $menu = [Environment]::GetFolderPath('Programs'); if ($Practice) { $desk = "$Practice\Desktop"; $menu = "$Practice\Programs" }
+  $aside = "$Place\playnite-shortcuts"; New-Item -ItemType Directory -Force $aside | Out-Null; $shell = New-Object -ComObject WScript.Shell
+  foreach ($s in @("$desk\Playnite.lnk", "$aside\Desktop.lnk", "$desk\Playknight.lnk"), @("$menu\Playnite\Playnite.lnk", "$aside\Start menu.lnk", "$menu\Playknight.lnk")) {
+    if ($how -eq 'on') {
+      if (Test-Path -LiteralPath $s[0]) { Move-Item -LiteralPath $s[0] $s[1] -Force }
+      if ($s[2] -like "$menu\*" -or (Test-Path -LiteralPath $s[1])) { $l = $shell.CreateShortcut($s[2]); $l.TargetPath = "$App\Playnite.DesktopApp.exe"; $l.Arguments = '--hidesplashscreen'; $l.WorkingDirectory = $App; $l.IconLocation = "$Place\applogo.ico,0"; $l.Description = 'All your games in one place'; $l.Save() }
+    } else {
+      if (Test-Path -LiteralPath $s[1]) { New-Item -ItemType Directory -Force (Split-Path $s[0]) | Out-Null; Copy-Item -LiteralPath $s[1] $s[0] -Force }
+      if (Test-Path -LiteralPath $s[2]) { Remove-Item -LiteralPath $s[2] -Force }
+    }
+  }
+}
 # Changes one setting and leaves every other letter of the file alone.
 function Set-Theme($id) { $t = [IO.File]::ReadAllText($cfg); $n = [regex]::Replace($t, '("Theme"\s*:\s*)("(?:[^"\\]|\\.)*"|null)', { param($m) $m.Groups[1].Value + $id }); if ($n -ne $t) { [IO.File]::WriteAllText($cfg, $n, (New-Object Text.UTF8Encoding $false)) } }
 # Fetches Playnite's own installer, checks it and runs it quietly, the same way Playnite's web installer does.
@@ -57,7 +70,8 @@ if (-not (Test-Path "$back\done.txt")) {
 }
 foreach ($p in $parts) { Remove-Folder "$ext\$p"; Copy-Item "$here\addons\$p" "$ext\$p" -Recurse }
 Remove-Folder $theme; Copy-Item "$here\theme\AuraGlass" $theme -Recurse
-Copy-Item "$here\Playknight.exe","$here\applogo.ico","$PSCommandPath" $Place -Force
+Copy-Item "$here\applogo.ico","$PSCommandPath" $Place -Force
+if (Test-Path "$Place\Playknight.exe") { Remove-Item -LiteralPath "$Place\Playknight.exe" -Force }      # the launcher of 1.4 and older
 # Windows marks downloaded files, and Playnite can't load a marked add-on.
 Get-ChildItem $Place -File | Unblock-File; foreach ($p in $parts) { Get-ChildItem "$ext\$p" -Recurse -File | Unblock-File }; Get-ChildItem $theme -Recurse -File | Unblock-File
 Set-Content "$Place\Undo Playknight.cmd" "@powershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0install.ps1`" -Undo`r`n@pause" -Encoding Ascii

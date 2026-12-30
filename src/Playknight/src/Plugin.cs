@@ -31,14 +31,21 @@ namespace Playknight
         {
             Me = this; Properties = new GenericPluginProperties { HasSettings = false }; var folder = GetPluginUserDataPath(); file = Path.Combine(folder, "free games.json"); pics = Path.Combine(folder, "pictures");
             if (api.ApplicationInfo.Mode != ApplicationMode.Desktop) return;
-            Quietly("name and icon", () => { var here = Path.GetDirectoryName(typeof(Plugin).Assembly.Location); if (Application.Current.Dispatcher.CheckAccess()) Brand.Start(here); else Application.Current.Dispatcher.Invoke(new Action(() => Brand.Start(here))); });
+            Quietly("launch film", () => Film(true)); Quietly("name and icon", () => { var here = Path.GetDirectoryName(typeof(Plugin).Assembly.Location); if (Application.Current.Dispatcher.CheckAccess()) Brand.Start(here); else Application.Current.Dispatcher.Invoke(new Action(() => Brand.Start(here))); });
             Quietly("free games list", () => { if (File.Exists(file)) s = Serialization.FromJsonFile<State>(file) ?? s; foreach (var o in s.Offers) if (o.Store == "Epic" && o.Status == Status.Failed) { o.Status = Status.NeedsYou; o.Note = "Free to keep. Press Get on Epic's page"; } });
         }
         public override void OnApplicationStarted(OnApplicationStartedEventArgs a)
         {
             if (PlayniteApi.ApplicationInfo.Mode != ApplicationMode.Desktop) return;
-            Quietly("texts", Brand.Texts); Quietly("tray", Brand.Tray); foreach (Window w in Application.Current.Windows) { var x = w; Quietly("window", () => Brand.Dress(x)); }
+            Intro.Ready(); Quietly("launch film", () => Film(false)); Quietly("texts", Brand.Texts); Quietly("tray", Brand.Tray); foreach (Window w in Application.Current.Windows) { var x = w; Quietly("window", () => Brand.Dress(x)); }
             clock = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(FirstCheck) }; clock.Tick += (q, e) => { clock.Interval = TimeSpan.FromMinutes(5); if (s.Checked == null || (DateTime.Now - s.Checked.Value).TotalHours >= 6 || Again) Check(false); }; clock.Start();
+        }
+        // On the very first start Playnite's welcome is on screen while add-ons load, so the film waits until that is done.
+        void Film(bool early)
+        {
+            if (Intro.Quiet(Environment.GetCommandLineArgs(), PlayniteApi.ApplicationSettings.StartMinimized)) return;
+            bool welcome = false; Action look = () => welcome = Application.Current.Windows.Cast<Window>().Any(w => w.GetType().Name == "FirstTimeStartupWindow"); if (Application.Current.Dispatcher.CheckAccess()) look(); else Application.Current.Dispatcher.Invoke(look);
+            if (!early || !welcome) Intro.Play(Path.GetDirectoryName(typeof(Plugin).Assembly.Location));
         }
         // Something that didn't work is tried again soon, a few times, not only at the next round.
         bool Again { get { return s.Auto && List.Any(o => o.Live && o.Status == Status.Failed && o.Tries < 6 && (o.Tried == null || (DateTime.Now - o.Tried.Value).TotalMinutes > 10 * o.Tries)); } }

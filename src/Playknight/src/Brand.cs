@@ -20,7 +20,7 @@ namespace Playknight
 {
     public static class Brand
     {
-        public const string Name = "Playknight", Version = "1.4", AppId = "Aura.Playknight";
+        public const string Name = "Playknight", Version = "1.5", AppId = "Aura.Playknight";
         static readonly Regex word = new Regex(@"\bPlaynite\b(?!\.)"); static ImageSource icon; static bool on; public static int Changed;
         // Sentences about Playnite itself: who makes it, who pays for it, where to report bugs.
         static readonly HashSet<string> keep = new HashSet<string> { "LOCPatreonDevelopMessage", "LOCSettingsCreateLocalization", "LOCDBCorruptionCrashMessage", "LOCSpecificExtensionLoadSDKError", "LOCSpecificThemeLoadSDKError", "LOCThemeUnsupported", "LOCExtensionUnsupported", "LOCAddonErrorNotCompatible" };
@@ -63,17 +63,17 @@ namespace Playknight
         }
         public static IEnumerable<T> All<T>(DependencyObject n) where T : DependencyObject { for (int i = 0; i < VisualTreeHelper.GetChildrenCount(n); i++) { var c = VisualTreeHelper.GetChild(n, i); if (c is T) yield return (T)c; foreach (var x in All<T>(c)) yield return x; } }
 
-        // The taskbar button belongs to Playknight: its own group, name and icon, and pinning it pins the Playknight launcher.
+        // The taskbar button belongs to Playknight: its own group, name and icon, also when it is pinned.
         [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99")]
         interface IPropertyStore { void GetCount(out uint c); void GetAt(uint i, out Key k); void GetValue(ref Key k, out Var v); void SetValue(ref Key k, ref Var v); void Commit(); }
         [StructLayout(LayoutKind.Sequential, Pack = 4)] struct Key { public Guid F; public uint P; }
         [StructLayout(LayoutKind.Sequential)] struct Var { public ushort T, a, b, c; public IntPtr V, W; }
         [DllImport("shell32.dll", PreserveSig = false)] static extern void SHGetPropertyStoreForWindow(IntPtr w, ref Guid i, out IPropertyStore s);
-        public static string Launcher { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Playknight", "Playknight.exe"); } }
         static void Taskbar(Window w)
         {
-            if (!File.Exists(Launcher)) return; var h = new WindowInteropHelper(w).Handle; if (h == IntPtr.Zero) return; IPropertyStore s; var id = new Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"); SHGetPropertyStoreForWindow(h, ref id, out s);
-            Set(s, 2, "\"" + Launcher + "\""); Set(s, 3, Launcher + ",0"); Set(s, 4, Name); Set(s, 5, AppId); Marshal.ReleaseComObject(s);
+            var h = new WindowInteropHelper(w).Handle; if (h == IntPtr.Zero) return; string app = System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName, face = Path.Combine(Path.GetDirectoryName(typeof(Brand).Assembly.Location), "applogo.ico");
+            IPropertyStore s; var id = new Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"); SHGetPropertyStoreForWindow(h, ref id, out s);
+            Set(s, 2, "\"" + app + "\" --hidesplashscreen"); Set(s, 3, face + ",0"); Set(s, 4, Name); Set(s, 5, AppId); Marshal.ReleaseComObject(s);
         }
         static void Set(IPropertyStore s, uint p, string v) { var k = new Key { F = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), P = p }; var x = new Var { T = 31, V = Marshal.StringToCoTaskMemUni(v) }; try { s.SetValue(ref k, ref x); } finally { Marshal.FreeCoTaskMem(x.V); } }
         // The little picture by the clock has no name of its own.
